@@ -1,6 +1,6 @@
 # Gemini CLI Example Bot 起動手順
 
-このボットは `gemini-cli` を使用し、Web 認証を経て自律駆動ループを開始します。
+このボットは `gemini` CLI を使用し、Web 認証を経て自律駆動ループを開始します。
 
 ## 1. 準備
 ホストマシンで NATS と MinIO が起動していることを確認してください。
@@ -16,7 +16,7 @@ docker compose run --rm gemini_cli-example-bot
 表示される URL をブラウザで開き、認証コードを入力してください。
 
 ```bash
-gemini-cli login
+gemini login
 ```
 
 ## 4. MCP の設定
@@ -27,5 +27,5 @@ gemini-cli login
 以下のコマンドでベースプロンプトを読ませ、自律ループを開始します。
 
 ```bash
-gemini-cli "cat /app/masatools/config/base_prompt.md"
+gemini "cat /app/masatools/config/base_prompt.md"
 ```

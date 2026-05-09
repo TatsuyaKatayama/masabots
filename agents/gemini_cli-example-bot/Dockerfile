@@ -19,8 +19,8 @@ ENV WORK_DIR=/work
 # Create a place for Gemini CLI configs to persist
 RUN mkdir -p /root/.config/google-gemini-cli
 
-# The user will run 'gemini-cli login' manually or via a script
-# then 'gemini-cli "cat /app/masatools/config/base_prompt.md"'
+# The user will run 'gemini login' manually or via a script
+# then 'gemini "cat /app/masatools/config/base_prompt.md"'
 
 WORKDIR /work
 CMD ["/bin/bash"]

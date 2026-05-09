@@ -57,8 +57,8 @@ docker compose run --rm gemini_cli-example-bot
 コンテナ内で認証し、ベースプロンプトを読ませます。
 
 ```bash
-gemini-cli login
-gemini-cli "cat /app/masatools/config/base_prompt.md"
+gemini login
+gemini "cat /app/masatools/config/base_prompt.md"
 ```
 
 ### 3.4 Codex CLI 版サンプル
@@ -85,6 +85,13 @@ docker compose -f docker-compose.test.yml up --build --abort-on-container-exit
 ```
 
 テストでは `gemini_cli-example-bot` の Dockerfile を使って mock-agent を構築し、NATS JetStream 経由で `board.task.*` を受け取り、`board.result.{thread_id}` の受信まで確認します。
+
+### 3.6 Example Bot 起動確認
+Gemini CLI 版と Codex CLI 版の Docker イメージをビルドし、コンテナ内で CLI と最低限の Python 依存が見えることを確認します。
+
+```bash
+tests/example-bots/startup.sh
+```
 
 ## 4. 自律駆動の仕組み (V11 仕様)
 
