@@ -1,29 +1,48 @@
-name: Example Bot Startup
+name: CI
 
 on:
   push:
     branches:
       - main
       - develop
+      - "feature/**"
+      - "fix/**"
   pull_request:
+    branches:
+      - main
+      - develop
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  startup:
+  example-bot-startup:
+    name: Example Bot Startup
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      DOCKER_BUILDKIT: "1"
+      COMPOSE_DOCKER_CLI_BUILD: "1"
 
     steps:
       - name: Checkout masabots
         uses: actions/checkout@v4
         with:
           path: masabots
+          persist-credentials: false
 
       - name: Checkout masatools
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository_owner }}/masatools
           path: masatools
+          token: ${{ secrets.MASATOOLS_REPO_TOKEN || github.token }}
+          persist-credentials: false
 
       - name: Show Docker versions
         run: |
