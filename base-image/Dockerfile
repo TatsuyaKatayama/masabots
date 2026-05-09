@@ -1,3 +1,6 @@
+# Use a multi-stage build to get NATS CLI
+FROM natsio/nats-box:latest AS nats-cli
+
 # masabots Base Image (Ubuntu 24.04)
 FROM ubuntu:24.04
 
@@ -19,22 +22,20 @@ RUN apt-get update && apt-get install -y \
 # Install uv for fast python package management
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-# Install NATS CLI
-RUN curl -sfL https://raw.githubusercontent.com/nats-io/natscli/master/install.sh | sh && mv nats /usr/local/bin/
+# Copy NATS CLI from official image
+COPY --from=nats-cli /usr/local/bin/nats /usr/local/bin/nats
 
-# Install AWS CLI (v2)
-RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
-    && unzip awscliv2.zip \
-    && ./aws/install \
-    && rm -rf awscliv2.zip aws
+# Install AWS CLI via pip (v1 is more than enough for setup and architecture-independent)
+RUN python3 -m venv /opt/aws-cli && \
+    /opt/aws-cli/bin/pip install awscli
 
-# Create application directory
-WORKDIR /app
+# Create a virtual environment and use it by default for the agent
+ENV VIRTUAL_ENV=/opt/venv
+RUN python3 -m venv $VIRTUAL_ENV
+ENV PATH="/opt/aws-cli/bin:/usr/local/bin:$VIRTUAL_ENV/bin:$PATH"
 
-# Install masatools (v1.0.1) from GitHub or local source
-# For this prototype, we'll assume a local copy is provided or use a dummy command
-# In a real scenario, this would be: RUN uv pip install masatools==1.0.1
-RUN mkdir -p /etc/agent /work
+# Pre-install common python packages
+RUN uv pip install pydantic nats-py boto3 python-ulid mcp
 
 # Add gemini-cli (example LLM CLI)
 RUN npm install -g @google/gemini-cli
