@@ -1,0 +1,83 @@
+services:
+  nats:
+    image: nats:2.10-alpine
+    command: "-js"
+    ports:
+      - "4222:4222"
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  # 初期セットアップ (Bucket作成, Stream作成)
+  setup:
+    image: masabots-base:latest
+    depends_on:
+      - nats
+      - minio
+    entrypoint: /bin/bash
+    command: 
+      - -c
+      - |
+        # Wait for services
+        sleep 5
+        # Create NATS stream
+        nats --server nats:4222 stream add board_tasks --subjects "board.task.*" --ack --max-msgs=-1 --max-bytes=-1 --max-age=1y --storage file --retention limits --discard old
+        # Create MinIO bucket
+        aws --endpoint-url http://minio:9000 s3 mb s3://ma-system
+        echo "Setup complete"
+    environment:
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+      AWS_DEFAULT_REGION: us-east-1
+
+  # テスト対象のエージェント
+  mock-agent:
+    build:
+      context: ../../../
+      dockerfile: masabots/agents/example-bot/Dockerfile
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    volumes:
+      - ./mock_agent_loop.py:/app/mock_agent_loop.py
+      - ../../../masatools:/app/masatools
+    environment:
+      - AGENT_ID=mock-agent
+      - NATS_URL=nats://nats:4222
+      - S3_ENDPOINT=http://minio:9000
+      - WORK_DIR=/work
+    command: ["uv", "run", "python", "/app/mock_agent_loop.py"]
+
+  # テストランナー (タスクを投入し、結果を待つ)
+  test-runner:
+    image: masabots-base:latest
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    volumes:
+      - ../../../masatools:/app/masatools
+    environment:
+      - NATS_URL=nats://nats:4222
+      - S3_ENDPOINT=http://minio:9000
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        sleep 2
+        THREAD_ID=$(python3 -c "from ulid import ULID; print(ULID())")
+        echo "Injecting task with Thread ID: $THREAD_ID"
+        # Publish a task to NATS
+        # Payload conforms to communication spec
+        nats --server nats:4222 pub board.task.mock-agent "{\"type\": \"task\", \"thread_id\": \"$THREAD_ID\", \"from\": \"tester\", \"payload\": {\"command\": \"mock_sim\", \"input_dir\": \"tasks/$THREAD_ID/input/\"}}"
+        
+        # Wait for result on board.result.$THREAD_ID
+        echo "Waiting for result..."
+        nats --server nats:4222 sub --count 1 board.result.$THREAD_ID
+        echo "Test PASSED: Result received"
