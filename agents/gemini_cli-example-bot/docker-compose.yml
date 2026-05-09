@@ -1,12 +1,12 @@
 services:
-  example-bot:
+  gemini_cli-example-bot:
     build:
       context: ../../../
-      dockerfile: masabots/agents/example-bot/Dockerfile
+      dockerfile: masabots/agents/gemini_cli-example-bot/Dockerfile
       args:
         MASATOOLS_PATH: masatools
-    image: masabots/example-bot:latest
-    container_name: example-bot
+    image: masabots/gemini_cli-example-bot:latest
+    container_name: gemini_cli-example-bot
     stdin_open: true # docker run -i
     tty: true        # docker run -t
     volumes:
@@ -15,7 +15,7 @@ services:
       # Mount the masatools source to allow MCP to run it
       - ../../../masatools:/app/masatools
     environment:
-      - AGENT_ID=example-bot
+      - AGENT_ID=gemini_cli-example-bot
       - NATS_URL=nats://localhost:4222 # Assuming NATS is on host
       - S3_ENDPOINT=http://localhost:9000
     network_mode: "host" # Easier for local testing with NATS/MinIO

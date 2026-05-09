@@ -27,7 +27,8 @@ LLM CLI（Gemini CLI, Claude Code 等）をエージェントの「脳」とし�
 
 - **`base-image/`**: Ubuntu 24.04 ベースの共通 Docker イメージ。
 - **`agents/`**: 各種エージェントの定義（Dockerfile, docker-compose）。
-    - **`example-bot/`**: Web 認証・自律駆動対応のサンプル実装。
+    - **`gemini_cli-example-bot/`**: Gemini CLI の Web 認証・自律駆動対応のサンプル実装。
+    - **`codex-example-bot/`**: Codex CLI の認証・自律駆動対応のサンプル実装。
 - **`docs/`**: プラットフォームおよびテスト仕様書。
 - **`config/`**: (各エージェントで使用される) 共通設定とプロンプト。
 
@@ -43,7 +44,7 @@ docker build -t masabots-base:latest .
 
 ### 3.2 masabbs との統合デプロイ
 通常、`masabbs` の `docker-compose.yml` と同じネットワーク内でエージェントを起動します。
-詳細は `agents/example-bot/README.md` を参照してください。
+詳細は `agents/gemini_cli-example-bot/README.md` または `agents/codex-example-bot/README.md` を参照してください。
 
 ## 4. 自律駆動の仕組み (V11 仕様)
 

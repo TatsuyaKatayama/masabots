@@ -1,4 +1,4 @@
-# Example Bot using masabots base image
+# Gemini CLI Example Bot using masabots base image
 FROM masabots-base:latest
 
 # Build-time argument for masatools path (default to local relative path)
@@ -11,7 +11,7 @@ COPY ${MASATOOLS_PATH} /app/masatools
 RUN cd /app/masatools && uv sync
 
 # Set environment variables for the agent
-ENV AGENT_ID=example-bot
+ENV AGENT_ID=gemini_cli-example-bot
 ENV NATS_URL=nats://nats:4222
 ENV S3_ENDPOINT=http://minio:9000
 ENV WORK_DIR=/work

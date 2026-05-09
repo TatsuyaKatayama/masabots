@@ -1,4 +1,4 @@
-# Example Bot 起動手順
+# Gemini CLI Example Bot 起動手順
 
 このボットは `gemini-cli` を使用し、Web 認証を経て自律駆動ループを開始します。
 
@@ -8,7 +8,7 @@
 ## 2. ビルドと起動
 ```bash
 docker compose build
-docker compose run --rm example-bot
+docker compose run --rm gemini_cli-example-bot
 ```
 
 ## 3. Web 認証 (コンテナ内)
